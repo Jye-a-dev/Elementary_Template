@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Elementary + SwiftWasm App</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/assets/tailwind.css" />
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+    <div id="app">
+      <div class="flex min-h-screen flex-col bg-slate-950 text-slate-100">
+        <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur">
+          <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+            <div class="flex items-center gap-3">
+              <span
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 font-semibold text-sky-400"
+                >E</span
+              >
+              <span class="text-base font-semibold tracking-tight text-slate-100"
+                >Elementary + SwiftWasm</span
+              >
+            </div>
+            <span
+              class="rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-400"
+              >Swift 6 + ElementaryUI</span
+            >
+          </div>
+        </header>
+
+        <main class="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
+          <div class="flex flex-col gap-8">
+            <section class="flex flex-col gap-2">
+              <h1 class="text-3xl font-bold tracking-tight text-white">
+                Elementary + SwiftWasm Starter
+              </h1>
+              <p class="max-w-2xl text-sm text-slate-400">
+                Feature-based Swift 6 frontend architecture with reactive @State, Codable
+                validation, and Tailwind CSS v4.
+              </p>
+            </section>
+
+            <div
+              id="wasm-notice"
+              class="rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-xs text-sky-300"
+            >
+              Preview shell active. Build SwiftWasm target to <code>/assets/app.wasm</code> or run
+              with <code>carton</code> to mount the compiled ElementaryUI runtime.
+            </div>
+
+            <section
+              class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-lg shadow-slate-950/40 backdrop-blur"
+            >
+              <header class="mb-4 flex flex-col gap-1">
+                <h2 class="text-lg font-semibold text-slate-100">Task Workspace</h2>
+                <p class="text-sm text-slate-400">
+                  Declarative ElementaryUI + @State + Typed Validation
+                </p>
+              </header>
+
+              <div class="flex flex-col gap-6">
+                <div class="grid gap-4 sm:grid-cols-3">
+                  <div class="flex flex-col gap-1.5 sm:col-span-2">
+                    <label
+                      for="task-title"
+                      class="text-xs font-medium tracking-wider text-slate-400 uppercase"
+                      >Task Title</label
+                    >
+                    <input
+                      id="task-title"
+                      type="text"
+                      placeholder="e.g. Implement auth module"
+                      class="w-full rounded-lg border border-slate-700 bg-slate-900/90 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 transition-colors focus:border-sky-400 focus:ring-2 focus:ring-sky-400/30 focus:outline-none"
+                    />
+                    <p id="task-error" class="hidden text-xs text-rose-400"></p>
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <label
+                      for="task-category"
+                      class="text-xs font-medium tracking-wider text-slate-400 uppercase"
+                      >Category</label
+                    >
+                    <input
+                      id="task-category"
+                      type="text"
+                      value="Feature"
+                      placeholder="Feature"
+                      class="w-full rounded-lg border border-slate-700 bg-slate-900/90 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 transition-colors focus:border-sky-400 focus:ring-2 focus:ring-sky-400/30 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                  <button
+                    id="add-task-btn"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-slate-950 transition-colors hover:bg-sky-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  >
+                    Add Task
+                  </button>
+                </div>
+
+                <ul
+                  id="task-list"
+                  class="flex flex-col divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/60"
+                ></ul>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+          Elementary + SwiftWasm Production Template
+        </footer>
+      </div>
+    </div>
+
+    <script type="module">
+      const wasmPath = "/assets/app.wasm";
+      let wasmAvailable = false;
+      try {
+        const res = await fetch(wasmPath, { method: "HEAD" });
+        wasmAvailable = res.ok;
+      } catch {
+        wasmAvailable = false;
+      }
+
+      if (!wasmAvailable) {
+        const tasks = [
+          { id: "1", title: "Configure .env and Tailwind v4", category: "Setup", completed: true },
+          {
+            id: "2",
+            title: "Build declarative ElementaryUI views",
+            category: "UI",
+            completed: false,
+          },
+        ];
+
+        const titleInput = document.getElementById("task-title");
+        const categoryInput = document.getElementById("task-category");
+        const errorEl = document.getElementById("task-error");
+        const addBtn = document.getElementById("add-task-btn");
+        const listEl = document.getElementById("task-list");
+
+        const renderList = () => {
+          listEl.innerHTML = "";
+          for (const item of tasks) {
+            const li = document.createElement("li");
+            li.className = "flex items-center justify-between gap-4 px-4 py-3";
+
+            const left = document.createElement("div");
+            left.className = "flex items-center gap-3";
+
+            const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            icon.setAttribute("viewBox", "0 0 24 24");
+            icon.setAttribute("fill", "none");
+            icon.setAttribute("stroke", "currentColor");
+            icon.setAttribute("stroke-width", "2");
+            icon.setAttribute("stroke-linecap", "round");
+            icon.setAttribute("stroke-linejoin", "round");
+            icon.setAttribute(
+              "class",
+              `h-4 w-4 shrink-0 ${item.completed ? "text-emerald-400" : "text-slate-600"}`
+            );
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", "M20 6 9 17l-5-5");
+            icon.appendChild(path);
+
+            const textWrap = document.createElement("div");
+            textWrap.className = "flex flex-col";
+            const titleSpan = document.createElement("span");
+            titleSpan.className = `text-sm font-medium ${
+              item.completed ? "text-slate-500 line-through" : "text-slate-100"
+            }`;
+            titleSpan.textContent = item.title;
+            const catSpan = document.createElement("span");
+            catSpan.className = "text-xs text-slate-500";
+            catSpan.textContent = item.category;
+            textWrap.append(titleSpan, catSpan);
+
+            left.append(icon, textWrap);
+
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className =
+              "inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800/70 hover:text-white";
+            toggleBtn.textContent = item.completed ? "Undo" : "Done";
+            toggleBtn.addEventListener("click", () => {
+              item.completed = !item.completed;
+              renderList();
+            });
+
+            li.append(left, toggleBtn);
+            listEl.appendChild(li);
+          }
+        };
+
+        addBtn.addEventListener("click", () => {
+          const title = titleInput.value.trim();
+          const category = categoryInput.value.trim() || "General";
+          if (title.length < 3) {
+            errorEl.textContent = "Title must be at least 3 characters.";
+            errorEl.classList.remove("hidden");
+            return;
+          }
+          errorEl.classList.add("hidden");
+          tasks.unshift({ id: String(tasks.length + 1), title, category, completed: false });
+          titleInput.value = "";
+          renderList();
+        });
+
+        renderList();
+      }
+    </script>
+  </body>
+</html>

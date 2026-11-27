@@ -1,0 +1,6 @@
+.build/
+.swiftpm/
+node_modules/
+public/assets/tailwind.css
+Sources/App/Config/GeneratedEnv.swift
+package-lock.json

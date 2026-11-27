@@ -1,0 +1,39 @@
+{
+  "name": "elementary_template",
+  "version": "1.0.0",
+  "description": "Production-ready Elementary + SwiftWasm frontend template",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/dev.mjs --build && node scripts/swift-build.mjs",
+    "preview": "node scripts/dev.mjs --preview",
+    "type-check": "node scripts/sync-env.mjs && node scripts/swift-build.mjs",
+    "lint": "node scripts/lint.mjs",
+    "format": "prettier --write \"**/*.{html,css,json,md,mjs}\"",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{html,css,json,md,mjs}": [
+      "prettier --write"
+    ]
+  },
+  "keywords": [
+    "swift",
+    "swiftwasm",
+    "elementary",
+    "tailwindcss"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.2",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tailwindcss": "^4.3.5"
+  }
+}
